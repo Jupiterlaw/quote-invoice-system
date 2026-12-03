@@ -78,6 +78,11 @@ export default function DocView(props: DocViewProps) {
           本報價單有效期為半年，由報價日期起計，有效至 {formatDate(props.validityUntilISO)}。
         </p>
       ) : null}
+      {props.validityUntilISO ? (
+        <p className="doc-note">
+          付款安排：確認接納本報價後，請先付工程總額一半作訂金，材料訂購及施工檔期以收到訂金作實；餘款於工程完成後付清。
+        </p>
+      ) : null}
       {isReceipt ? <p className="doc-paid-line">已全數收訖</p> : null}
     </div>
   );

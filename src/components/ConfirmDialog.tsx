@@ -13,7 +13,7 @@ interface ConfirmDialogProps {
 /** Simple confirmation dialog built with Astryx buttons. Nothing happens until 確認 is pressed. */
 export default function ConfirmDialog(props: ConfirmDialogProps) {
   return (
-    <div className="dialog-backdrop">
+    <div className="dialog-backdrop" role="presentation">
       <div className="dialog-box" role="alertdialog" aria-modal="true" aria-label={props.title}>
         <h2>{props.title}</h2>
         <div>{props.children}</div>

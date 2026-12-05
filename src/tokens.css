@@ -1,0 +1,144 @@
+/* ============================================================
+   Jupiter's Design — 介面設計 token
+   （只影響介面。單據 doc-sheet 嘅樣式完全不喺呢度）
+   ============================================================ */
+
+:root {
+  /* ---------- 品牌色 ---------- */
+  /* 400：純裝飾（標誌、色帶、漸層）— 白字只有 1.6:1，唔可以做底色 */
+  --brand-400: #81d8d0;
+  --brand-500: #5cc4bb;
+  --brand-600: #3d9e96;
+  /* 600：可互動底色（按鈕）— 白字 3.2:1，符合 AA UI 3:1 */
+  --brand-700: #2b7d77;
+  /* 700：可讀文字色（連結、強調）— 4.9:1，符合 AA 正文 4.5:1 */
+  --brand-tint: #dff2f0;
+  --brand-tint-soft: #eef7f6;
+
+  /* ---------- 中性色（帶青調） ---------- */
+  --ink-900: #14201f;
+  --ink-700: #2c3f3d;
+  --ink-600: #4a5f5c;
+  --ink-500: #5e7370;
+  --ink-400: #8a9c99;
+  --ink-300: #b4c2c0;
+  --ink-200: #d6e0df;
+  --ink-150: #e4ebea;
+  --ink-100: #eef3f3;
+  --ink-050: #f6f9f9;
+
+  --surface: #ffffff;
+  --surface-sunken: var(--ink-050);
+  --border-subtle: var(--ink-150);
+  --border-default: var(--ink-200);
+  --border-strong: var(--ink-300);
+
+  /* ---------- 語意色 ---------- */
+  --success-700: #14724f;
+  --success-100: #dff5e9;
+  --warning-700: #8a5a00;
+  --warning-100: #fdf1d8;
+  --danger-700: #a32b25;
+  --danger-100: #fbe4e2;
+  --info-700: #1f5f8b;
+  --info-100: #e0eef8;
+
+  /* ---------- 間距（4px 基準） ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* ---------- 字體階級 ---------- */
+  --fs-11: 0.6875rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-15: 0.9375rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-28: 1.75rem;
+  --fs-32: 2rem;
+
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ---------- 圓角 ---------- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-full: 9999px;
+
+  /* ---------- 陰影 ---------- */
+  --sh-xs: 0 1px 2px rgba(20, 45, 42, 0.06);
+  --sh-sm: 0 1px 3px rgba(20, 45, 42, 0.08), 0 1px 2px rgba(20, 45, 42, 0.04);
+  --sh-md: 0 4px 12px rgba(20, 45, 42, 0.08), 0 2px 4px rgba(20, 45, 42, 0.04);
+  --sh-lg: 0 12px 32px rgba(20, 45, 42, 0.12), 0 4px 8px rgba(20, 45, 42, 0.05);
+  --sh-xl: 0 24px 56px rgba(20, 45, 42, 0.16), 0 8px 16px rgba(20, 45, 42, 0.06);
+
+  /* ---------- 動態 ---------- */
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* ---------- 佈局 ---------- */
+  --shell-max: 1240px;
+  --topbar-h: 60px;
+
+  /* ---------- 字體 ---------- */
+  --font-body: 'Figtree', system-ui, -apple-system, 'PingFang HK', 'Microsoft JhengHei',
+    sans-serif;
+}
+
+/* ============================================================
+   深色模式 token
+   ============================================================ */
+[data-theme='dark'] {
+  --brand-400: #5cc4bb;
+  --brand-500: #7fdcd3;
+  --brand-600: #3d9e96;
+  --brand-700: #7fdcd3;
+  --brand-tint: #15312e;
+  --brand-tint-soft: #1a2a28;
+
+  --ink-900: #e4edec;
+  --ink-700: #d3dedd;
+  --ink-600: #a3b5b3;
+  --ink-500: #8b9d9b;
+  --ink-400: #71837f;
+  --ink-300: #4e5e5c;
+  --ink-200: #33413f;
+  --ink-150: #2a3533;
+  --ink-100: #1f2a28;
+  --ink-050: #18211f;
+
+  --surface: #1b2422;
+  --surface-sunken: #111917;
+  --border-subtle: #2a3533;
+  --border-default: #33413f;
+  --border-strong: #4e5e5c;
+
+  --success-700: #6ee7b0;
+  --success-100: #133a2b;
+  --warning-700: #fcd34d;
+  --warning-100: #3a2d10;
+  --danger-700: #f68b83;
+  --danger-100: #3d1b19;
+  --info-700: #7ec0e8;
+  --info-100: #16303f;
+
+  --sh-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --sh-sm: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --sh-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --sh-lg: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --sh-xl: 0 24px 56px rgba(0, 0, 0, 0.56);
+}

@@ -1,13 +1,13 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Theme} from '@astryxdesign/core/theme';
-import {neutralTheme} from '@astryxdesign/theme-neutral/built';
+import {jupiterTheme} from './theme';
 import './index.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Theme theme={neutralTheme}>
+    <Theme theme={jupiterTheme} mode="light">
       <App />
     </Theme>
   </StrictMode>,

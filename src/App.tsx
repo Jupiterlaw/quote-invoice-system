@@ -26,8 +26,9 @@ import {
 } from './components/Icons';
 import {fetchRemoteState, isEmptyData, loadData, pushRemoteState, saveData} from './store';
 import {SHEET_URL, WEB_APP_URL, loadSecret, saveSecret} from './sheetsConfig';
-import type {AppData, Invoice, LineItem, Quotation, Receipt} from './types';
+import type {AppData, Invoice, LineItem, Quotation} from './types';
 import {totalOf} from './types';
+import {applyIssuedReceipt} from './numbering';
 import {addMonthsISO, formatDate, formatMoney, todayISO, uid} from './utils';
 
 type View =
@@ -207,26 +208,10 @@ export default function App() {
   };
 
   const issueReceipt = (inv: Invoice, date: string) => {
-    const seq = data.counters.receipt;
-    const r: Receipt = {
-      id: uid(),
-      number: `RCT-2026-${String(seq).padStart(3, '0')}`,
-      invoiceId: inv.id,
-      invoiceNumber: inv.number,
-      clientName: inv.clientName,
-      phone: inv.phone,
-      address: inv.address,
-      date,
-      items: inv.items.map(i => ({...i})),
-    };
-    setData(prev => ({
-      ...prev,
-      receipts: [r, ...prev.receipts],
-      invoices: prev.invoices.map(i => (i.id === inv.id ? {...i, receiptId: r.id} : i)),
-      counters: {...prev.counters, receipt: seq + 1},
-    }));
+    const id = uid();
+    setData(prev => applyIssuedReceipt(prev, inv, date, id));
     setDialog(null);
-    setView({kind: 'receipt-doc', id: r.id});
+    setView({kind: 'receipt-doc', id});
   };
 
   const deleteQuotation = (q: Quotation) => {

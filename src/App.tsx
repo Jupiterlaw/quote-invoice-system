@@ -215,7 +215,9 @@ export default function App() {
       return;
     }
     const id = uid();
-    setData(prev => applyIssuedReceipt(prev, inv, date, id));
+    const next = applyIssuedReceipt(data, inv, date, id);
+    if (next === data) return;
+    setData(next);
     setDialog(null);
     setView({kind: 'receipt-doc', id});
   };
@@ -1159,8 +1161,7 @@ export default function App() {
               （{dialog.existing.clientName}）。
             </p>
             <p>
-              系統唔會再開一張同號收據，亦唔會改已開出嚟嗰張嘅編號、收款狀態或金額。已開出嘅收據會保持原編號，呢度刪唔到佢。發票{' '}
-              {dialog.inv.number} 要等人手處理咗呢個重複編號，先可以開收據。
+              已有收據保持原樣，系統唔會改編號，亦唔會改派另一個編號。發票 {dialog.inv.number} 唔可以用 {dialog.existing.number} 開系統收據。
             </p>
           </ConfirmDialog>
         )}

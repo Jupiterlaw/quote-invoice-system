@@ -2,6 +2,7 @@
   "name": "quote-invoice-system",
   "private": true,
   "scripts": {
+    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs",
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
     "preview": "vite preview",
@@ -17,6 +18,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "0.7.17",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

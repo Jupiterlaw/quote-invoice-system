@@ -21,7 +21,7 @@ Jupiter's Design Limited 內部用嘅報價及發票系統。只供公司內部�
 
 呢個 repo 入面有一套真・獨立版嘅程式（`src/`），同 Muse Space 上面行緊嗰套係同樣功能、同樣版面，但程式碼完全獨立，唔依賴 Muse 平台。
 
-- **技術：** Vite + React 19 + TypeScript，畫面真用 Meta Astryx 0.7.17 元件（`@astryxdesign/core` 嘅 Theme、Table、Button、TextInput、Badge，配 `@astryxdesign/theme-neutral` 主題），接法跟 Astryx 官方 core README 嘅 Vite 設定（四個 CSS 順序載入 + Theme 包住成個 app，唔使用 build plugin）。
+- **技術：** Vite + React 19 + TypeScript，畫面真用 Meta Astryx 0.7.17 元件（`@astryxdesign/core` 嘅 Theme、Table、Button、TextInput、Badge，配 `@astryxdesign/theme-neutral` 主題），接法跟 Astryx 官方 core README 嘅 Vite 設定（四個 CSS 順序載入 + Theme 包住成個 app，唔使用 build plugin）。2026-12-05 起畫面改用建喺 neutral 之上嘅 Tiffany 品牌主題，見下面「2026-11-27 之後已上線」。
 - **點行：**
   ```bash
   npm install
@@ -39,11 +39,21 @@ Jupiter's Design Limited 內部用嘅報價及發票系統。只供公司內部�
 - **同步方式：** 開機由 Sheet 讀最新狀態（Sheet 空、本機有資料時會將本機資料推上去做首次搬遷）；每次改動 debounce 1.2 秒後成份狀態寫返去 Sheet；本機 localStorage 同時做離線快取。同一時間只用一部機改單最穩陣（成份覆寫、冇逐格合併）。
 - **改 Apps Script 後要重新部署：** 編輯器改完 Code.gs，要去「部署 → 管理部署 → 編輯 → 版本：新版本 → 部署」，Web App URL 先會不變之下更新；齋儲存係唔會生效嘅。
 
+## 2026-11-27 之後已上線
+
+第一版範圍見上面，呢度只補之後上線、之前未寫入文件嘅三項。時間係香港時間。
+
+1. **2026-12-03 13:02 — 報價單加付款安排。** 報價單喺「有效期為半年」之下多一行：「付款安排：確認接納本報價後，請先付工程總額一半作訂金，材料訂購及施工檔期以收到訂金作實；餘款於工程完成後付清。」發票同收據唔加呢行。
+2. **2026-12-05 13:35 — 介面重設計。** 畫面改用 Tiffany 品牌主題同統一圖示。`src/theme.ts` 喺 Astryx neutral 之上覆寫 Tiffany 三階色；`src/tokens.css` 放色、字、間距、陰影、動效嘅設計 token；`src/components/Icons.tsx` 用內聯 SVG 圖示取代 emoji。清單、表單、設定、空狀態跟新視覺。呢次刻意唔改單據列印樣式，輸出保持原樣。
+3. **2026-12-05 16:49 — 列印／PDF 鎖定 A4。** 紙張由 `@page` 鎖定 A4 直向、頁邊距 0（邊距改由單據自己做，避免印表機預設邊距再裁一次）；單據闊 210mm，上／下 14mm、左／右 15mm，並開顏色保真（`print-color-adjust: exact`）。唔再跟列印對話框預設紙張。
+
 ## 文件
 
 - `docs/PLAN.md` — 一頁紙計劃（文字版）
-- `docs/one-page-plan.pdf` — 一頁紙計劃（PDF 版）
+- `docs/one-page-plan.pdf` — 一頁紙計劃（PDF 版）。repo 內冇由 PLAN.md 生成 PDF 嘅工具，呢份係另存嘅一頁快照；改完 PLAN.md 要人手再出 PDF 先至同步。
 
 ## 未做（第一版範圍外）
 
 登入系統、網上收款／銀行功能、統計圖表、客戶自助功能。
+
+計劃入面嘅「過期自動提」未實作：報價單會顯示半年有效期同到期日，系統唔會自動提醒。

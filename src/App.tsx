@@ -26,9 +26,9 @@ import {
 } from './components/Icons';
 import {fetchRemoteState, isEmptyData, loadData, pushRemoteState, saveData} from './store';
 import {SHEET_URL, WEB_APP_URL, loadSecret, saveSecret} from './sheetsConfig';
-import type {AppData, Invoice, LineItem, Quotation} from './types';
+import type {AppData, Invoice, LineItem, Quotation, Receipt} from './types';
 import {totalOf} from './types';
-import {applyIssuedReceipt} from './numbering';
+import {applyIssuedReceipt, receiptUsingNumber} from './numbering';
 import {addMonthsISO, formatDate, formatMoney, todayISO, uid} from './utils';
 
 type View =
@@ -47,6 +47,7 @@ type Dialog =
   | {kind: 'delete-invoice-blocked'; inv: Invoice}
   | {kind: 'convert'; q: Quotation}
   | {kind: 'receipt'; inv: Invoice}
+  | {kind: 'receipt-number-taken'; inv: Invoice; existing: Receipt}
   | null;
 
 const matchesSearch = (hay: (string | undefined)[], needle: string) =>
@@ -208,6 +209,11 @@ export default function App() {
   };
 
   const issueReceipt = (inv: Invoice, date: string) => {
+    const existing = receiptUsingNumber(data.receipts, inv.number);
+    if (existing) {
+      setDialog({kind: 'receipt-number-taken', inv, existing});
+      return;
+    }
     const id = uid();
     setData(prev => applyIssuedReceipt(prev, inv, date, id));
     setDialog(null);
@@ -1138,6 +1144,23 @@ export default function App() {
             <p>
               發票 {dialog.inv.number}（{dialog.inv.clientName}）已經開咗收據{' '}
               {receiptById(dialog.inv.receiptId)?.number}，唔可以刪除。
+            </p>
+          </ConfirmDialog>
+        )}
+
+        {dialog?.kind === 'receipt-number-taken' && (
+          <ConfirmDialog
+            title="開唔到收據"
+            confirmLabel="知道"
+            onCancel={() => setDialog(null)}
+            onConfirm={() => setDialog(null)}>
+            <p>
+              收據編號 {dialog.existing.number} 已經用咗，對應發票 {dialog.existing.invoiceNumber}
+              （{dialog.existing.clientName}）。
+            </p>
+            <p>
+              系統唔會再開一張同號收據，亦唔會改已開出嚟嗰張嘅編號、收款狀態或金額。已開出嘅收據會保持原編號，呢度刪唔到佢。發票{' '}
+              {dialog.inv.number} 要等人手處理咗呢個重複編號，先可以開收據。
             </p>
           </ConfirmDialog>
         )}

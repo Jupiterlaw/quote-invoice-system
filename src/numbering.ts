@@ -16,13 +16,26 @@ export function receiptNumberForInvoice(invoiceNumber: string): string {
   return `RCT-${match[1]}-${match[2]}`;
 }
 
-/** Attach one new receipt. Does not change counters, paid, or amounts. */
+/** Receipt that already carries the number this invoice would receive, if any. */
+export function receiptUsingNumber(
+  receipts: readonly Receipt[],
+  invoiceNumber: string,
+): Receipt | undefined {
+  const number = receiptNumberForInvoice(invoiceNumber);
+  return receipts.find(receipt => receipt.number === number);
+}
+
+/**
+ * Attach one new receipt. Does not change counters, paid, or amounts.
+ * If that receipt number is already used, returns the same state.
+ */
 export function applyIssuedReceipt(
   prev: AppData,
   inv: Invoice,
   date: string,
   id: string,
 ): AppData {
+  if (receiptUsingNumber(prev.receipts, inv.number)) return prev;
   const receipt: Receipt = {
     id,
     number: receiptNumberForInvoice(inv.number),

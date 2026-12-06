@@ -28,6 +28,7 @@ import {fetchRemoteState, isEmptyData, loadData, pushRemoteState, saveData} from
 import {SHEET_URL, WEB_APP_URL, loadSecret, saveSecret} from './sheetsConfig';
 import type {AppData, Invoice, LineItem, Quotation, Receipt} from './types';
 import {totalOf} from './types';
+import {applyIssuedReceipt, receiptUsingNumber} from './numbering';
 import {addMonthsISO, formatDate, formatMoney, todayISO, uid} from './utils';
 
 type View =
@@ -46,6 +47,7 @@ type Dialog =
   | {kind: 'delete-invoice-blocked'; inv: Invoice}
   | {kind: 'convert'; q: Quotation}
   | {kind: 'receipt'; inv: Invoice}
+  | {kind: 'receipt-number-taken'; inv: Invoice; existing: Receipt}
   | null;
 
 const matchesSearch = (hay: (string | undefined)[], needle: string) =>
@@ -207,26 +209,17 @@ export default function App() {
   };
 
   const issueReceipt = (inv: Invoice, date: string) => {
-    const seq = data.counters.receipt;
-    const r: Receipt = {
-      id: uid(),
-      number: `RCT-2026-${String(seq).padStart(3, '0')}`,
-      invoiceId: inv.id,
-      invoiceNumber: inv.number,
-      clientName: inv.clientName,
-      phone: inv.phone,
-      address: inv.address,
-      date,
-      items: inv.items.map(i => ({...i})),
-    };
-    setData(prev => ({
-      ...prev,
-      receipts: [r, ...prev.receipts],
-      invoices: prev.invoices.map(i => (i.id === inv.id ? {...i, receiptId: r.id} : i)),
-      counters: {...prev.counters, receipt: seq + 1},
-    }));
+    const existing = receiptUsingNumber(data.receipts, inv.number);
+    if (existing) {
+      setDialog({kind: 'receipt-number-taken', inv, existing});
+      return;
+    }
+    const id = uid();
+    const next = applyIssuedReceipt(data, inv, date, id);
+    if (next === data) return;
+    setData(next);
     setDialog(null);
-    setView({kind: 'receipt-doc', id: r.id});
+    setView({kind: 'receipt-doc', id});
   };
 
   const deleteQuotation = (q: Quotation) => {
@@ -1153,6 +1146,22 @@ export default function App() {
             <p>
               發票 {dialog.inv.number}（{dialog.inv.clientName}）已經開咗收據{' '}
               {receiptById(dialog.inv.receiptId)?.number}，唔可以刪除。
+            </p>
+          </ConfirmDialog>
+        )}
+
+        {dialog?.kind === 'receipt-number-taken' && (
+          <ConfirmDialog
+            title="開唔到收據"
+            confirmLabel="知道"
+            onCancel={() => setDialog(null)}
+            onConfirm={() => setDialog(null)}>
+            <p>
+              收據編號 {dialog.existing.number} 已經用咗，對應發票 {dialog.existing.invoiceNumber}
+              （{dialog.existing.clientName}）。
+            </p>
+            <p>
+              已有收據保持原樣，系統唔會改編號，亦唔會改派另一個編號。發票 {dialog.inv.number} 唔可以用 {dialog.existing.number} 開系統收據。
             </p>
           </ConfirmDialog>
         )}

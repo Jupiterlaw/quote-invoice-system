@@ -13,6 +13,7 @@ export const emptyData = (): AppData => ({
   quotations: [],
   invoices: [],
   receipts: [],
+  // receipt is the legacy nextReceipt cell. It is not used to number receipts.
   counters: {invoice: 60, receipt: 1},
 });
 

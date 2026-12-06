@@ -131,6 +131,8 @@ function readState() {
     quotations: quotations,
     invoices: invoices,
     receipts: receipts,
+    // nextReceipt 係舊嘅獨立收據計數，只來回讀寫，避免成份覆寫時改動「設定」嗰格。
+    // 新收據編號跟所屬發票嘅年份同流水號（INV-2026-059 → RCT-2026-059），唔讀呢個數。
     counters: {
       invoice: Number(settings['nextInvoice']) || 60,
       receipt: Number(settings['nextReceipt']) || 1
@@ -174,6 +176,7 @@ function writeState(state) {
       }), 2);
     rewriteSheet(SHEET_S,
       ['鍵', '值'],
+      // 照寫返客戶端帶嚟嘅 nextReceipt，唔喺呢度加一、亦唔用佢派新編號。
       [['nextInvoice', (state.counters && state.counters.invoice) || 60],
        ['nextReceipt', (state.counters && state.counters.receipt) || 1]]);
   } finally {

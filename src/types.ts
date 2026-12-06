@@ -34,7 +34,7 @@ export type Invoice = {
 
 export type Receipt = {
   id: string;
-  /** e.g. RCT-2026-001 */
+  /** Same year and serial as its invoice, e.g. INV-2026-059 → RCT-2026-059 */
   number: string;
   invoiceId: string;
   invoiceNumber: string;
@@ -49,7 +49,10 @@ export type Receipt = {
 export type Counters = {
   /** next invoice sequence (starts at 60, never reused) */
   invoice: number;
-  /** next receipt sequence (starts at 1, never reused) */
+  /**
+   * Legacy Sheet setting `nextReceipt`. Kept so a full-state save round-trips
+   * the cell. New receipts do not read it; their number copies the invoice.
+   */
   receipt: number;
 }
 

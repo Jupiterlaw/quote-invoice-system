@@ -12,6 +12,12 @@
  * 資料格式：Sheet 分頁「報價／發票／收據／設定」，每張單一行，
  * 項目清單以 JSON 字串存入「項目(JSON)」欄。前端 AppData 形狀原封不動傳輸，
  * 本 script 負責 AppData <-> Sheet 行 嘅對照。
+ *
+ * 發票分頁（2026-12-11 起支援訂金／部分收款）：
+ *   L「已收金額」數字（累計，含訂金）；M「尚欠尾數」公式 =總額−已收金額；
+ *   N「訂金日期」、O「訂金參考」（如轉數快編號）。
+ *   I「已收」三態：未收／已收訂金／已收齊，由已收金額對總額推斷。
+ *   寫回嗰陣 M 欄照寫公式，唔寫死數，免得下次人手改 L 欄嗰陣尾數唔跟住變。
  */
 
 var SECRET = '__REPLACE_WITH_YOUR_SECRET__';
@@ -99,6 +105,16 @@ function readState() {
     };
   });
   var invoices = rowsToObjects(SHEET_I).map(function (o) {
+    var items = parseItems(o['項目(JSON)']);
+    var total = totalOf(items);
+    // 已收金額：L 欄；舊數（L 欄空白但已收係「是」／「已收齊」）當全數已收
+    var paidAmount = Number(o['已收金額']) || 0;
+    var statusText = String(o['已收'] || '');
+    if ((o['已收金額'] === '' || o['已收金額'] == null) &&
+        (statusText === '是' || statusText === '已收齊')) {
+      paidAmount = total;
+    }
+    var depositDate = o['訂金日期'] ? fmtDate(o['訂金日期']) : null;
     return {
       id: String(o['id']),
       number: String(o['發票編號']),
@@ -106,8 +122,10 @@ function readState() {
       phone: String(o['電話']),
       address: String(o['地址']),
       date: fmtDate(o['日期']),
-      items: parseItems(o['項目(JSON)']),
-      paid: String(o['已收']) === '是',
+      items: items,
+      paidAmount: paidAmount,
+      depositDate: depositDate,
+      depositRef: String(o['訂金參考'] || '') || null,
       quotationId: String(o['報價id'] || '') || null,
       receiptId: String(o['收據id'] || '') || null
     };
@@ -162,11 +180,20 @@ function writeState(state) {
           JSON.stringify(q.items || []), totalOf(q.items), q.invoiceId || ''];
       }), 2);
     rewriteSheet(SHEET_I,
-      ['id', '發票編號', '日期', '客戶', '電話', '地址', '項目(JSON)', '總額', '已收', '報價id', '收據id'],
-      (state.invoices || []).map(function (i) {
+      ['id', '發票編號', '日期', '客戶', '電話', '地址', '項目(JSON)', '總額', '已收', '報價id', '收據id', '已收金額', '尚欠尾數', '訂金日期', '訂金參考'],
+      (state.invoices || []).map(function (i, idx) {
+        var total = totalOf(i.items);
+        var paid = Number(i.paidAmount) || 0;
+        if (paid < 0) paid = 0;
+        if (paid > total) paid = total;
+        // 已收三態由已收金額對總額推斷；尚欠尾數寫公式，唔寫死數
+        var status = paid <= 0 ? '未收' : (paid >= total ? '已收齊' : '已收訂金');
+        var rowNo = idx + 2;
         return [i.id, i.number, i.date, i.clientName, i.phone, i.address,
-          JSON.stringify(i.items || []), totalOf(i.items), i.paid ? '是' : '否',
-          i.quotationId || '', i.receiptId || ''];
+          JSON.stringify(i.items || []), total, status,
+          i.quotationId || '', i.receiptId || '', paid,
+          '=H' + rowNo + '-L' + rowNo,
+          i.depositDate || '', i.depositRef || ''];
       }), 2);
     rewriteSheet(SHEET_R,
       ['id', '收據編號', '日期', '發票id', '發票編號', '客戶', '電話', '地址', '項目(JSON)', '總額'],

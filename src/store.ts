@@ -1,4 +1,5 @@
-import type {AppData} from './types';
+import type {AppData, Invoice, Quotation} from './types';
+import {totalOf} from './types';
 import {WEB_APP_URL} from './sheetsConfig';
 
 // Storage layer:
@@ -17,13 +18,57 @@ export const emptyData = (): AppData => ({
   counters: {invoice: 60, receipt: 1},
 });
 
+function normalizeQuotation(raw: unknown): Quotation | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const q = raw as Partial<Quotation>;
+  if (typeof q.id !== 'string') return null;
+  return {
+    id: q.id,
+    clientName: typeof q.clientName === 'string' ? q.clientName : '',
+    phone: typeof q.phone === 'string' ? q.phone : '',
+    address: typeof q.address === 'string' ? q.address : '',
+    date: typeof q.date === 'string' ? q.date : '',
+    items: Array.isArray(q.items) ? q.items : [],
+    invoiceId: typeof q.invoiceId === 'string' ? q.invoiceId : null,
+  };
+}
+
+function normalizeInvoice(raw: unknown): Invoice | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const inv = raw as Partial<Invoice> & {paid?: unknown};
+  if (typeof inv.id !== 'string') return null;
+  const items = Array.isArray(inv.items) ? inv.items : [];
+  const total = totalOf(items);
+  // 舊版只有 paid: boolean — 已收當全數，未收當 0
+  let paidAmount = typeof inv.paidAmount === 'number' ? inv.paidAmount : NaN;
+  if (!Number.isFinite(paidAmount)) paidAmount = inv.paid === true ? total : 0;
+  return {
+    id: inv.id,
+    number: typeof inv.number === 'string' ? inv.number : '',
+    clientName: typeof inv.clientName === 'string' ? inv.clientName : '',
+    phone: typeof inv.phone === 'string' ? inv.phone : '',
+    address: typeof inv.address === 'string' ? inv.address : '',
+    date: typeof inv.date === 'string' ? inv.date : '',
+    items,
+    paidAmount,
+    depositDate: typeof inv.depositDate === 'string' ? inv.depositDate : null,
+    depositRef: typeof inv.depositRef === 'string' ? inv.depositRef : null,
+    quotationId: typeof inv.quotationId === 'string' ? inv.quotationId : null,
+    receiptId: typeof inv.receiptId === 'string' ? inv.receiptId : null,
+  };
+}
+
 function normalize(parsed: unknown): AppData | null {
   if (!parsed || typeof parsed !== 'object') return null;
   const p = parsed as Partial<AppData>;
   if (!Array.isArray(p.quotations) || !Array.isArray(p.invoices)) return null;
   return {
-    quotations: p.quotations,
-    invoices: p.invoices,
+    quotations: p.quotations
+      .map(normalizeQuotation)
+      .filter((q): q is Quotation => q !== null),
+    invoices: p.invoices
+      .map(normalizeInvoice)
+      .filter((i): i is Invoice => i !== null),
     receipts: Array.isArray(p.receipts) ? p.receipts : [],
     counters: {
       invoice: p.counters?.invoice ?? 60,

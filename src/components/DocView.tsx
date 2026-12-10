@@ -16,6 +16,13 @@ interface DocViewProps {
   validityUntilISO?: string;
   /** Receipt only: the invoice this receipt belongs to */
   invoiceNumber?: string;
+  /**
+   * Invoice only: 已收金額（累計，含訂金）。有值嗰陣喺總額之下加
+   * 「已收訂金」同「尚欠尾數」兩行（同手動發票 INV-2026-062 一致）。
+   */
+  paidAmount?: number;
+  /** Invoice only: 訂金日期 ISO；有就顯示喺「已收訂金」後面 */
+  depositDateISO?: string | null;
 }
 
 /**
@@ -26,6 +33,10 @@ interface DocViewProps {
 export default function DocView(props: DocViewProps) {
   const total = totalOf(props.items);
   const isReceipt = props.invoiceNumber != null;
+  const paid = props.paidAmount ?? 0;
+  const balance = Math.max(0, total - paid);
+  const showDeposit = !isReceipt && paid > 0 && paid < total;
+  const showPaidInFull = !isReceipt && total > 0 && paid >= total;
   return (
     <div className="doc-sheet">
       <div className="doc-company-en">Jupiter's Design Limited</div>
@@ -73,6 +84,17 @@ export default function DocView(props: DocViewProps) {
       <div className="doc-total-row">
         {isReceipt ? '已收金額' : '總額'}：{formatMoney(total)}
       </div>
+      {showDeposit ? (
+        <>
+          <div className="doc-total-row">
+            已收訂金
+            {props.depositDateISO ? `（${formatDate(props.depositDateISO)}）` : ''}：
+            {formatMoney(paid)}
+          </div>
+          <div className="doc-total-row">尚欠尾數：{formatMoney(balance)}</div>
+        </>
+      ) : null}
+      {showPaidInFull ? <p className="doc-paid-line">已收齊</p> : null}
       {props.validityUntilISO ? (
         <p className="doc-note">
           本報價單有效期為半年，由報價日期起計，有效至 {formatDate(props.validityUntilISO)}。

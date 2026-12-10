@@ -27,7 +27,7 @@ import {
 import {fetchRemoteState, isEmptyData, loadData, pushRemoteState, saveData} from './store';
 import {SHEET_URL, WEB_APP_URL, loadSecret, saveSecret} from './sheetsConfig';
 import type {AppData, Invoice, LineItem, Quotation, Receipt} from './types';
-import {totalOf} from './types';
+import {invoiceBalance, invoiceStatus, paymentStatusLabel, totalOf} from './types';
 import {applyIssuedReceipt, receiptUsingNumber} from './numbering';
 import {addMonthsISO, formatDate, formatMoney, todayISO, uid} from './utils';
 
@@ -46,6 +46,7 @@ type Dialog =
   | {kind: 'delete-invoice'; inv: Invoice}
   | {kind: 'delete-invoice-blocked'; inv: Invoice}
   | {kind: 'convert'; q: Quotation}
+  | {kind: 'record-payment'; inv: Invoice}
   | {kind: 'receipt'; inv: Invoice}
   | {kind: 'receipt-number-taken'; inv: Invoice; existing: Receipt}
   | null;
@@ -60,6 +61,10 @@ export default function App() {
   const [view, setView] = useState<View>({kind: 'quotations'});
   const [dialog, setDialog] = useState<Dialog>(null);
   const [receiptDate, setReceiptDate] = useState<string>(todayISO());
+  // 記收款／轉做發票嗰陣用嘅訂金欄（兩個 dialog 輪流用）
+  const [payAmount, setPayAmount] = useState('');
+  const [payDate, setPayDate] = useState<string>(todayISO());
+  const [payRef, setPayRef] = useState('');
   const [quoteSearch, setQuoteSearch] = useState('');
   const [invoiceSearch, setInvoiceSearch] = useState('');
   const [receiptSearch, setReceiptSearch] = useState('');
@@ -177,8 +182,13 @@ export default function App() {
     setView({kind: 'quotations'});
   };
 
-  const convertQuotation = (q: Quotation) => {
+  const convertQuotation = (
+    q: Quotation,
+    deposit: {amount: number; date: string; ref: string},
+  ) => {
     const seq = data.counters.invoice;
+    const total = totalOf(q.items);
+    const depositAmount = Math.max(0, Math.min(deposit.amount, total));
     const inv: Invoice = {
       id: uid(),
       number: `INV-2026-${String(seq).padStart(3, '0')}`,
@@ -187,7 +197,9 @@ export default function App() {
       address: q.address,
       date: q.date,
       items: q.items.map(i => ({...i})),
-      paid: false,
+      paidAmount: depositAmount,
+      depositDate: depositAmount > 0 ? deposit.date || null : null,
+      depositRef: depositAmount > 0 && deposit.ref.trim() ? deposit.ref.trim() : null,
       quotationId: q.id,
       receiptId: null,
     };
@@ -201,11 +213,28 @@ export default function App() {
     setView({kind: 'invoice-doc', id: inv.id});
   };
 
-  const togglePaid = (inv: Invoice) => {
+  /**
+   * 記收款：已收金額係累計數（例如訂金 $7,500；收到尾數嗰陣改做全數）。
+   * 收齊（已收金額追平總額）嗰陣狀態自動變「已收齊」，之後就可以開收據。
+   * 訂金日期／參考編號跟住一齊記低；改返 0 即係清走晒收款記錄。
+   */
+  const recordPayment = (inv: Invoice, amount: number, date: string, ref: string) => {
+    const total = totalOf(inv.items);
+    const paidAmount = Math.max(0, Math.min(amount, total));
     setData(prev => ({
       ...prev,
-      invoices: prev.invoices.map(i => (i.id === inv.id ? {...i, paid: !i.paid} : i)),
+      invoices: prev.invoices.map(i =>
+        i.id === inv.id
+          ? {
+              ...i,
+              paidAmount,
+              depositDate: paidAmount > 0 ? date || i.depositDate : null,
+              depositRef: paidAmount > 0 ? (ref.trim() ? ref.trim() : i.depositRef) : null,
+            }
+          : i,
+      ),
     }));
+    setDialog(null);
   };
 
   const issueReceipt = (inv: Invoice, date: string) => {
@@ -280,11 +309,11 @@ export default function App() {
     [data.receipts, receiptSearch],
   );
 
-  const unpaid = data.invoices.filter(i => !i.paid);
-  const unpaidTotal = unpaid.reduce((s, i) => s + totalOf(i.items), 0);
-  const paidTotal = data.invoices
-    .filter(i => i.paid)
-    .reduce((s, i) => s + totalOf(i.items), 0);
+  // 未收錢 = 未收齊（包括只收咗訂金嗰啲）；合共計尚欠尾數，唔係全數總額
+  const unpaid = data.invoices.filter(i => invoiceStatus(i) !== 'paid');
+  const unpaidTotal = unpaid.reduce((s, i) => s + invoiceBalance(i), 0);
+  const paidInvoices = data.invoices.filter(i => invoiceStatus(i) === 'paid');
+  const paidTotal = paidInvoices.reduce((s, i) => s + (i.paidAmount || 0), 0);
   const quotedTotal = data.quotations.reduce((s, q) => s + totalOf(q.items), 0);
   const pendingConversion = data.quotations.filter(q => !q.invoiceId).length;
 
@@ -510,7 +539,12 @@ export default function App() {
                                 label="轉做發票"
                                 size="sm"
                                 variant="primary"
-                                onClick={() => setDialog({kind: 'convert', q})}
+                                onClick={() => {
+                                  setPayAmount('0');
+                                  setPayDate(todayISO());
+                                  setPayRef('');
+                                  setDialog({kind: 'convert', q});
+                                }}
                               />
                             </>
                           )}
@@ -548,9 +582,7 @@ export default function App() {
               </div>
               <div className="stat">
                 <span className="stat__label">已收款</span>
-                <span className="stat__value">
-                  {data.invoices.length - unpaid.length}
-                </span>
+                <span className="stat__value">{paidInvoices.length}</span>
                 <span className="stat__sub">合共 {formatMoney(paidTotal)}</span>
               </div>
               <div className="stat stat--muted">
@@ -604,6 +636,8 @@ export default function App() {
                       <th>日期</th>
                       <th>客戶</th>
                       <th style={{textAlign: 'right'}}>總額</th>
+                      <th style={{textAlign: 'right'}}>已收金額</th>
+                      <th style={{textAlign: 'right'}}>尚欠尾數</th>
                       <th>狀態</th>
                       <th>收據</th>
                       <th style={{textAlign: 'right'}}>操作</th>
@@ -622,25 +656,36 @@ export default function App() {
                         <td className="td--num" data-label="總額">
                           {formatMoney(totalOf(i.items))}
                         </td>
+                        <td className="td--num" data-label="已收金額">
+                          {formatMoney(i.paidAmount || 0)}
+                        </td>
+                        <td className="td--num" data-label="尚欠尾數">
+                          {formatMoney(invoiceBalance(i))}
+                        </td>
                         <td className="cell-status" data-label="狀態">
-                          {i.paid ? (
-                            <span className="badge badge--success">
-                              <span className="badge__dot" aria-hidden />
-                              已收
-                            </span>
-                          ) : (
-                            <span className="badge badge--warning">
-                              <span className="badge__dot" aria-hidden />
-                              未收
-                            </span>
-                          )}
+                          {(() => {
+                            const s = invoiceStatus(i);
+                            return (
+                              <span
+                                className={`badge ${
+                                  s === 'paid'
+                                    ? 'badge--success'
+                                    : s === 'deposit'
+                                      ? 'badge--info'
+                                      : 'badge--warning'
+                                }`}>
+                                <span className="badge__dot" aria-hidden />
+                                {paymentStatusLabel(s)}
+                              </span>
+                            );
+                          })()}
                         </td>
                         <td data-label="收據">
                           {receiptById(i.receiptId)?.number ? (
                             <span className="badge badge--brand">
                               {receiptById(i.receiptId)!.number}
                             </span>
-                          ) : i.paid ? (
+                          ) : invoiceStatus(i) === 'paid' ? (
                             <span className="badge badge--info">待開收據</span>
                           ) : (
                             <span className="td--muted">—</span>
@@ -653,13 +698,20 @@ export default function App() {
                             variant="secondary"
                             onClick={() => setView({kind: 'invoice-doc', id: i.id})}
                           />
-                          <Button
-                            label={i.paid ? '改返未收' : '標記已收'}
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => togglePaid(i)}
-                          />
-                          {i.paid && !i.receiptId && (
+                          {!i.receiptId && (
+                            <Button
+                              label="記收款"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                setPayAmount(String(i.paidAmount || 0));
+                                setPayDate(i.depositDate ?? todayISO());
+                                setPayRef(i.depositRef ?? '');
+                                setDialog({kind: 'record-payment', inv: i});
+                              }}
+                            />
+                          )}
+                          {invoiceStatus(i) === 'paid' && !i.receiptId && (
                             <Button
                               label="開收據"
                               size="sm"
@@ -728,7 +780,7 @@ export default function App() {
               <div className="stat stat--warn">
                 <span className="stat__label">待開收據</span>
                 <span className="stat__value">
-                  {data.invoices.filter(i => i.paid && !i.receiptId).length}
+                  {data.invoices.filter(i => invoiceStatus(i) === 'paid' && !i.receiptId).length}
                 </span>
                 <span className="stat__sub">已收但未開收據</span>
               </div>
@@ -946,7 +998,12 @@ export default function App() {
                       label="轉做發票"
                       size="sm"
                       variant="primary"
-                      onClick={() => setDialog({kind: 'convert', q})}
+                      onClick={() => {
+                        setPayAmount('0');
+                        setPayDate(todayISO());
+                        setPayRef('');
+                        setDialog({kind: 'convert', q});
+                      }}
                     />
                   )}
                 </div>
@@ -988,13 +1045,20 @@ export default function App() {
                     variant="secondary"
                     onClick={() => window.print()}
                   />
-                  <Button
-                    label={inv.paid ? '改返未收' : '標記已收'}
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => togglePaid(inv)}
-                  />
-                  {inv.paid && !receipt && (
+                  {!receipt && (
+                    <Button
+                      label="記收款"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setPayAmount(String(inv.paidAmount || 0));
+                        setPayDate(inv.depositDate ?? todayISO());
+                        setPayRef(inv.depositRef ?? '');
+                        setDialog({kind: 'record-payment', inv});
+                      }}
+                    />
+                  )}
+                  {invoiceStatus(inv) === 'paid' && !receipt && (
                     <Button
                       label="開收據"
                       size="sm"
@@ -1023,6 +1087,8 @@ export default function App() {
                   phone={inv.phone}
                   address={inv.address}
                   items={inv.items}
+                  paidAmount={inv.paidAmount}
+                  depositDateISO={inv.depositDate}
                 />
               </div>
             );
@@ -1081,7 +1147,13 @@ export default function App() {
             title="轉做發票"
             confirmLabel="轉做發票"
             onCancel={() => setDialog(null)}
-            onConfirm={() => convertQuotation(dialog.q)}>
+            onConfirm={() =>
+              convertQuotation(dialog.q, {
+                amount: Number(payAmount) || 0,
+                date: payDate,
+                ref: payRef,
+              })
+            }>
             <p>將呢張報價單轉做發票？</p>
             <div className="dialog-detail">
               客戶：<strong>{dialog.q.clientName}</strong>
@@ -1090,7 +1162,88 @@ export default function App() {
               <br />
               總額：<strong>{formatMoney(totalOf(dialog.q.items))}</strong>
             </div>
+            <div className="date-field">
+              <label htmlFor="convert-deposit-amount">已收訂金（HK$，未收就留 0）</label>
+              <input
+                id="convert-deposit-amount"
+                type="number"
+                min="0"
+                value={payAmount}
+                onChange={e => setPayAmount(e.target.value)}
+              />
+            </div>
+            <div className="date-field">
+              <label htmlFor="convert-deposit-date">訂金日期</label>
+              <input
+                id="convert-deposit-date"
+                type="date"
+                value={payDate}
+                onChange={e => setPayDate(e.target.value)}
+              />
+            </div>
+            <div className="date-field">
+              <label htmlFor="convert-deposit-ref">參考編號（例如轉數快編號）</label>
+              <input
+                id="convert-deposit-ref"
+                type="text"
+                value={payRef}
+                onChange={e => setPayRef(e.target.value)}
+                placeholder="NC0123456789"
+              />
+            </div>
             <p>轉咗之後，報價單唔可以再改，發票會自動攞下一個編號。</p>
+          </ConfirmDialog>
+        )}
+
+        {dialog?.kind === 'record-payment' && (
+          <ConfirmDialog
+            title="記收款"
+            confirmLabel="儲存收款記錄"
+            onCancel={() => setDialog(null)}
+            onConfirm={() =>
+              recordPayment(dialog.inv, Number(payAmount) || 0, payDate, payRef)
+            }>
+            <p>
+              幫發票 {dialog.inv.number}（{dialog.inv.clientName}）記收款。
+            </p>
+            <div className="dialog-detail">
+              總額：<strong>{formatMoney(totalOf(dialog.inv.items))}</strong>
+              <br />
+              尚欠尾數：<strong>{formatMoney(invoiceBalance(dialog.inv))}</strong>
+            </div>
+            <div className="date-field">
+              <label htmlFor="pay-amount">已收金額（HK$，累計數）</label>
+              <input
+                id="pay-amount"
+                type="number"
+                min="0"
+                value={payAmount}
+                onChange={e => setPayAmount(e.target.value)}
+              />
+            </div>
+            <div className="date-field">
+              <label htmlFor="pay-date">訂金／收款日期</label>
+              <input
+                id="pay-date"
+                type="date"
+                value={payDate}
+                onChange={e => setPayDate(e.target.value)}
+              />
+            </div>
+            <div className="date-field">
+              <label htmlFor="pay-ref">參考編號（例如轉數快編號）</label>
+              <input
+                id="pay-ref"
+                type="text"
+                value={payRef}
+                onChange={e => setPayRef(e.target.value)}
+                placeholder="NC0123456789"
+              />
+            </div>
+            <p>
+              已收金額係累計數：收到尾數嗰陣改做全數，狀態會自動變「已收齊」，之後就可以開收據。改返
+              0 即係清走收款記錄。
+            </p>
           </ConfirmDialog>
         )}
 

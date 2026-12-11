@@ -1,49 +1,69 @@
 /* ============================================================
-   Jupiter's Design — 介面設計 token
-   （只影響介面。單據 doc-sheet 嘅樣式完全不喺呢度）
+   Jupiter's Design — Warm Soft-Surface tokens
+   溫暖紙面 + 深孔雀藍單一強調色 + 左上光源軟浮雕
+   單據列印樣式唔喺呢度，呢份只管應用介面。
    ============================================================ */
 
 :root {
-  /* ---------- 品牌色 ---------- */
-  /* 400：純裝飾（標誌、色帶、漸層）— 白字只有 1.6:1，唔可以做底色 */
-  --brand-400: #81d8d0;
-  --brand-500: #5cc4bb;
-  --brand-600: #3d9e96;
-  /* 600：可互動底色（按鈕）— 白字 3.2:1，符合 AA UI 3:1 */
-  --brand-700: #2b7d77;
-  /* 700：可讀文字色（連結、強調）— 4.9:1，符合 AA 正文 4.5:1 */
-  --brand-tint: #dff2f0;
-  --brand-tint-soft: #eef7f6;
+  /* ---------- 60% surface ---------- */
+  --canvas: #efe7da;
+  --canvas-deep: #e7ddcc;
+  --surface: #f7f1e6;
+  --surface-raised: #fbf6ec;
+  --surface-inset: #e9dfcf;
+  --surface-sunken: var(--canvas);
 
-  /* ---------- 中性色（帶青調） ---------- */
-  --ink-900: #14201f;
-  --ink-700: #2c3f3d;
-  --ink-600: #4a5f5c;
-  --ink-500: #5e7370;
-  --ink-400: #8a9c99;
-  --ink-300: #b4c2c0;
-  --ink-200: #d6e0df;
-  --ink-150: #e4ebea;
-  --ink-100: #eef3f3;
-  --ink-050: #f6f9f9;
+  /* ---------- 30% ink ---------- */
+  --ink-900: #1c2b29;
+  --ink-700: #4a5450;
+  --ink-600: #4a5450;
+  --ink-500: #6e6759;
+  --ink-400: #8f8675;
+  --ink-300: #b1a591;
+  --ink-200: #d2c5b1;
+  --ink-150: #dfd3c1;
+  --ink-100: #e9dfcf;
+  --ink-050: #efe7da;
 
-  --surface: #ffffff;
-  --surface-sunken: var(--ink-050);
-  --border-subtle: var(--ink-150);
-  --border-default: var(--ink-200);
-  --border-strong: var(--ink-300);
+  /* ---------- 8% accent ---------- */
+  --brand-400: #719da0;
+  --brand-500: #0e4a52;
+  --brand-600: #0e4a52;
+  --brand-700: #0a3b42;
+  --brand-tint: #dce7e4;
+  --brand-tint-soft: #edf1e9;
+  --accent: #0e4a52;
+  --accent-hover: #0a3b42;
+  --accent-press: #072f35;
 
-  /* ---------- 語意色 ---------- */
-  --success-700: #14724f;
-  --success-100: #dff5e9;
-  --warning-700: #8a5a00;
-  --warning-100: #fdf1d8;
-  --danger-700: #a32b25;
-  --danger-100: #fbe4e2;
-  --info-700: #1f5f8b;
-  --info-100: #e0eef8;
+  /* ---------- semantic ---------- */
+  --success-700: #2f6b4f;
+  --success-100: #e0ede3;
+  --warning-700: #8a5f1e;
+  --warning-100: #f4ead7;
+  --danger-700: #a63d33;
+  --danger-100: #f3dfd8;
+  --info-700: #0e4a52;
+  --info-100: #dce7e4;
+  --danger: #a63d33;
+  --success: #2f6b4f;
+  --warning: #8a5f1e;
 
-  /* ---------- 間距（4px 基準） ---------- */
+  /* ---------- lines / shadow ---------- */
+  --border-subtle: #dfd3c1;
+  --border-default: #d2c5b1;
+  --border-strong: #c4b49c;
+  --line: #d8cbb8;
+  --sh-xs: 2px 2px 5px rgba(163, 142, 112, 0.18), -2px -2px 5px rgba(255, 255, 255, 0.78);
+  --sh-sm: 3px 3px 8px rgba(163, 142, 112, 0.22), -3px -3px 6px rgba(255, 255, 255, 0.8);
+  --sh-md: 6px 6px 14px rgba(163, 142, 112, 0.28), -6px -6px 14px rgba(255, 255, 255, 0.85);
+  --sh-lg: 0 12px 28px rgba(84, 68, 46, 0.14), 0 2px 4px rgba(84, 68, 46, 0.06);
+  --sh-xl: 0 18px 40px rgba(84, 68, 46, 0.18), 0 4px 8px rgba(84, 68, 46, 0.08);
+  --sh-inset: inset 3px 3px 7px rgba(163, 142, 112, 0.3), inset -3px -3px 7px rgba(255, 255, 255, 0.75);
+  --sh-press: inset 4px 4px 10px rgba(120, 100, 72, 0.35), inset -2px -2px 6px rgba(255, 255, 255, 0.35);
+  --ring-focus: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent);
+
+  /* ---------- spacing ---------- */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -55,7 +75,7 @@
   --sp-12: 48px;
   --sp-16: 64px;
 
-  /* ---------- 字體階級 ---------- */
+  /* ---------- typography ---------- */
   --fs-11: 0.6875rem;
   --fs-12: 0.75rem;
   --fs-13: 0.8125rem;
@@ -67,78 +87,125 @@
   --fs-24: 1.5rem;
   --fs-28: 1.75rem;
   --fs-32: 2rem;
-
+  --font-body: 'Figtree', 'HarmonyOS Sans SC', 'PingFang HK', 'Microsoft JhengHei', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* ---------- 圓角 ---------- */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 20px;
+  /* ---------- shape / motion / layout ---------- */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 16px;
+  --r-xl: 24px;
   --r-full: 9999px;
-
-  /* ---------- 陰影 ---------- */
-  --sh-xs: 0 1px 2px rgba(20, 45, 42, 0.06);
-  --sh-sm: 0 1px 3px rgba(20, 45, 42, 0.08), 0 1px 2px rgba(20, 45, 42, 0.04);
-  --sh-md: 0 4px 12px rgba(20, 45, 42, 0.08), 0 2px 4px rgba(20, 45, 42, 0.04);
-  --sh-lg: 0 12px 32px rgba(20, 45, 42, 0.12), 0 4px 8px rgba(20, 45, 42, 0.05);
-  --sh-xl: 0 24px 56px rgba(20, 45, 42, 0.16), 0 8px 16px rgba(20, 45, 42, 0.06);
-
-  /* ---------- 動態 ---------- */
-  --dur-fast: 140ms;
+  --dur-fast: 150ms;
   --dur-base: 220ms;
   --dur-slow: 360ms;
-  --ease: cubic-bezier(0.32, 0.72, 0, 1);
-
-  /* ---------- 佈局 ---------- */
-  --shell-max: 1240px;
-  --topbar-h: 60px;
-
-  /* ---------- 字體 ---------- */
-  --font-body: 'Figtree', system-ui, -apple-system, 'PingFang HK', 'Microsoft JhengHei',
-    sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shell-max: 1280px;
+  --topbar-h: 72px;
 }
 
-/* ============================================================
-   深色模式 token
-   ============================================================ */
+/* Astryx neutral variables: keep the dependency but make it feel native to this system. */
+:root {
+  --color-accent: var(--accent);
+  --color-on-accent: #fbf6ec;
+  --color-text-accent: var(--brand-700);
+  --color-icon-accent: var(--accent);
+  --color-accent-muted: var(--brand-tint);
+  --color-background-body: var(--canvas);
+  --color-background-surface: var(--surface);
+  --color-background-card: var(--surface);
+  --color-background-muted: var(--canvas-deep);
+  --color-background-popover: var(--surface-raised);
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-700);
+  --color-text-disabled: var(--ink-400);
+  --color-border: var(--border-default);
+  --color-border-emphasized: var(--border-strong);
+  --color-success: var(--success-700);
+  --color-success-muted: var(--success-100);
+  --color-on-success-muted: var(--success-700);
+  --color-warning: var(--warning-700);
+  --color-warning-muted: var(--warning-100);
+  --color-on-warning-muted: var(--warning-700);
+  --color-error: var(--danger-700);
+  --color-error-muted: var(--danger-100);
+  --color-on-error-muted: var(--danger-700);
+  --color-shadow: rgba(84, 68, 46, 0.14);
+}
+
 [data-theme='dark'] {
-  --brand-400: #5cc4bb;
-  --brand-500: #7fdcd3;
-  --brand-600: #3d9e96;
-  --brand-700: #7fdcd3;
-  --brand-tint: #15312e;
-  --brand-tint-soft: #1a2a28;
+  color-scheme: dark;
+  --canvas: #161a19;
+  --canvas-deep: #101413;
+  --surface: #1e2422;
+  --surface-raised: #242b28;
+  --surface-inset: #121716;
+  --surface-sunken: var(--canvas);
+  --ink-900: #f2ede3;
+  --ink-700: #c3c9c3;
+  --ink-600: #c3c9c3;
+  --ink-500: #949c95;
+  --ink-400: #707a73;
+  --ink-300: #525d56;
+  --ink-200: #3a4540;
+  --ink-150: #2d3733;
+  --ink-100: #222b28;
+  --ink-050: #1b211f;
+  --brand-400: #9cc5c0;
+  --brand-500: #7fb8b4;
+  --brand-600: #7fb8b4;
+  --brand-700: #96c9c5;
+  --brand-tint: #22322f;
+  --brand-tint-soft: #1d2926;
+  --accent: #7fb8b4;
+  --accent-hover: #96c9c5;
+  --accent-press: #6aa6a2;
+  --success-700: #7dbe9c;
+  --success-100: #19372a;
+  --warning-700: #d9ae6b;
+  --warning-100: #3b2e1b;
+  --danger-700: #e08c80;
+  --danger-100: #3c211d;
+  --info-700: #9ecac5;
+  --info-100: #203734;
+  --danger: #e08c80;
+  --success: #7dbe9c;
+  --warning: #d9ae6b;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-default: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --sh-xs: inset 0 0 0 1px rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.45);
+  --sh-sm: inset 0 0 0 1px rgba(255,255,255,.07), 0 3px 10px rgba(0,0,0,.46);
+  --sh-md: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 24px rgba(0,0,0,.5);
+  --sh-lg: 0 16px 40px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08);
+  --sh-xl: 0 18px 44px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.08);
+  --sh-inset: inset 0 2px 4px rgba(0,0,0,.6), inset 0 -1px 0 rgba(255,255,255,.04);
+  --sh-press: inset 0 3px 8px rgba(0,0,0,.7);
+  --ring-focus: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent);
 
-  --ink-900: #e4edec;
-  --ink-700: #d3dedd;
-  --ink-600: #a3b5b3;
-  --ink-500: #8b9d9b;
-  --ink-400: #71837f;
-  --ink-300: #4e5e5c;
-  --ink-200: #33413f;
-  --ink-150: #2a3533;
-  --ink-100: #1f2a28;
-  --ink-050: #18211f;
-
-  --surface: #1b2422;
-  --surface-sunken: #111917;
-  --border-subtle: #2a3533;
-  --border-default: #33413f;
-  --border-strong: #4e5e5c;
-
-  --success-700: #6ee7b0;
-  --success-100: #133a2b;
-  --warning-700: #fcd34d;
-  --warning-100: #3a2d10;
-  --danger-700: #f68b83;
-  --danger-100: #3d1b19;
-  --info-700: #7ec0e8;
-  --info-100: #16303f;
-
-  --sh-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --sh-sm: 0 1px 3px rgba(0, 0, 0, 0.36);
-  --sh-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --sh-lg: 0 12px 32px rgba(0, 0, 0, 0.48);
-  --sh-xl: 0 24px 56px rgba(0, 0, 0, 0.56);
+  --color-accent: var(--accent);
+  --color-on-accent: #0e1a18;
+  --color-text-accent: var(--brand-700);
+  --color-icon-accent: var(--accent);
+  --color-accent-muted: var(--brand-tint);
+  --color-background-body: var(--canvas);
+  --color-background-surface: var(--surface);
+  --color-background-card: var(--surface);
+  --color-background-muted: var(--canvas-deep);
+  --color-background-popover: var(--surface-raised);
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-700);
+  --color-text-disabled: var(--ink-400);
+  --color-border: var(--border-default);
+  --color-border-emphasized: var(--border-strong);
+  --color-success: var(--success-700);
+  --color-success-muted: var(--success-100);
+  --color-on-success-muted: var(--success-700);
+  --color-warning: var(--warning-700);
+  --color-warning-muted: var(--warning-100);
+  --color-on-warning-muted: var(--warning-700);
+  --color-error: var(--danger-700);
+  --color-error-muted: var(--danger-100);
+  --color-on-error-muted: var(--danger-700);
+  --color-shadow: rgba(0, 0, 0, 0.5);
 }

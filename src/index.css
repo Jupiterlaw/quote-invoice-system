@@ -10,81 +10,14 @@
    ============================================================ */
 [data-theme='dark'] {
   color-scheme: dark;
-
-  --color-accent: #5cc4bb;
-  --color-on-accent: #0e2b28;
-  --color-text-accent: #7fdcd3;
-  --color-icon-accent: #5cc4bb;
-  --color-accent-muted: #15312e;
-
-  --color-background-body: #111917;
-  --color-background-surface: #1b2422;
-  --color-background-card: #1b2422;
-  --color-background-muted: #1f2a28;
-  --color-background-popover: #1b2422;
-
-  --color-text-primary: #e4edec;
-  --color-text-secondary: #a3b5b3;
-  --color-text-disabled: #6b7a78;
-
-  --color-border: #2a3533;
-  --color-border-emphasized: #3a4745;
-
-  --color-success: #6ee7b0;
-  --color-success-muted: #133a2b;
-  --color-on-success-muted: #6ee7b0;
-  --color-warning: #fcd34d;
-  --color-warning-muted: #3a2d10;
-  --color-on-warning-muted: #fcd34d;
-  --color-error: #f68b83;
-  --color-error-muted: #3d1b19;
-  --color-on-error-muted: #f68b83;
-
-  --color-shadow: rgba(0, 0, 0, 0.42);
+  /* token values live in tokens.css; this block only keeps Astryx's color-scheme explicit */
 }
 
 /* ============================================================
    Base
    ============================================================ */
 
-/* Astryx 用 StyleX 把 token 編譯成 class，深色模式唔會跟 CSS 變數轉，
-   所以元件層面直接覆寫（淺色／深色兩套值）。 */
-[data-theme='dark'] .astryx-button[data-variant='primary'] {
-  background-color: #5cc4bb;
-  color: #0e2b28;
-}
-
-[data-theme='dark'] .astryx-button[data-variant='primary']:hover {
-  background-color: #7fdcd3;
-}
-
-[data-theme='dark'] .astryx-button[data-variant='secondary'] {
-  background-color: #1f2a28;
-  border-color: #33413f;
-  color: #d3dedd;
-}
-
-[data-theme='dark'] .astryx-button[data-variant='secondary']:hover {
-  background-color: #2a3533;
-}
-
-[data-theme='dark'] .astryx-button[data-variant='ghost'] {
-  color: #a3b5b3;
-}
-
-[data-theme='dark'] .astryx-button[data-variant='ghost']:hover {
-  background-color: #1f2a28;
-  color: #e4edec;
-}
-
-[data-theme='dark'] .astryx-button[data-variant='destructive'] {
-  background-color: #3d1b19;
-  color: #f68b83;
-}
-
-[data-theme='dark'] .astryx-button[data-variant='destructive']:hover {
-  background-color: #4a2320;
-}
+/* Astryx 的 StyleX class 會在 dark mode 固定顏色；由最後的 component override 統一處理。 */
 
 
 body {
@@ -1415,4 +1348,707 @@ table.doc-items td.amount {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+/* Warm Soft-Surface implementation layer.
+   Kept separate from the existing layout rules so visual direction can evolve without
+   touching the document / business logic. */
+
+:root {
+  --surface-strong: var(--surface-raised);
+}
+
+body {
+  min-width: 320px;
+  background: var(--canvas);
+  color: var(--ink-900);
+}
+
+::selection {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+.app-shell {
+  max-width: 1280px;
+  padding-left: clamp(16px, 3vw, 32px);
+  padding-right: clamp(16px, 3vw, 32px);
+}
+
+.topbar {
+  background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 var(--border-subtle), 0 5px 18px rgba(84, 68, 46, 0.05);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.topbar__inner {
+  max-width: 1280px;
+  min-height: 72px;
+  height: auto;
+  padding-left: clamp(16px, 3vw, 32px);
+  padding-right: clamp(16px, 3vw, 32px);
+}
+
+.brand {
+  gap: 12px;
+}
+
+.brand__mark {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--accent-on, #fbf6ec);
+  box-shadow: var(--sh-sm);
+  font-size: var(--fs-13);
+  letter-spacing: 0.02em;
+}
+
+.brand__name {
+  color: var(--ink-900);
+  font-size: var(--fs-14);
+  letter-spacing: 0;
+}
+
+.brand__sub {
+  color: var(--ink-500);
+  font-size: var(--fs-11);
+  letter-spacing: 0.08em;
+}
+
+.nav {
+  padding: 4px;
+  gap: 3px;
+  background: var(--surface-inset);
+  border-radius: var(--r-full);
+  box-shadow: var(--sh-inset);
+}
+
+.nav__item {
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: var(--r-full);
+  color: var(--ink-500);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  transition: color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.nav__item:hover {
+  color: var(--ink-900);
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.nav__item[aria-current='page'] {
+  background: var(--surface-raised);
+  color: var(--accent);
+  box-shadow: var(--sh-sm);
+}
+
+.nav__item:active {
+  box-shadow: var(--sh-press);
+  transform: translateY(1px);
+}
+
+.nav__count {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.sync {
+  min-height: 34px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  box-shadow: var(--sh-xs);
+  color: var(--ink-500);
+  font-size: var(--fs-12);
+}
+
+.sync--synced .sync__dot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-100);
+}
+
+.sync--saving .sync__dot,
+.sync--loading .sync__dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+
+.sync--error {
+  background: var(--danger-100);
+  border-color: var(--danger-100);
+  color: var(--danger);
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--ink-600);
+  box-shadow: var(--sh-sm);
+}
+
+.icon-btn:hover {
+  color: var(--accent);
+  border: 0;
+  background: var(--surface-raised);
+  box-shadow: var(--sh-md);
+}
+
+.icon-btn:active {
+  box-shadow: var(--sh-press);
+}
+
+.page-head {
+  padding: 48px 0 24px;
+  align-items: end;
+}
+
+.page-head__text h2 {
+  color: var(--ink-900);
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.page-head__text p {
+  margin-top: 8px;
+  color: var(--ink-500);
+  font-size: var(--fs-13);
+}
+
+.stats {
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat {
+  min-height: 108px;
+  padding: 20px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-md);
+}
+
+.stat::before {
+  width: 4px;
+  top: 20px;
+  bottom: 20px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+}
+
+.stat--warn::before {
+  background: var(--warning);
+}
+
+.stat--muted::before {
+  background: var(--sand);
+}
+
+.stat__label {
+  color: var(--ink-500);
+  font-size: var(--fs-12);
+  letter-spacing: 0.02em;
+}
+
+.stat__value {
+  color: var(--ink-900);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.stat__sub {
+  color: var(--ink-500);
+  margin-top: 8px;
+}
+
+.toolbar {
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-box input,
+input[type='search'] {
+  min-height: 42px;
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--r-full) !important;
+  background: var(--surface) !important;
+  color: var(--ink-900) !important;
+  box-shadow: var(--sh-inset) !important;
+}
+
+.search-box input:focus,
+input[type='search']:focus {
+  border-color: var(--accent) !important;
+  box-shadow: var(--sh-inset), 0 0 0 3px rgba(14, 74, 82, 0.12) !important;
+  outline: none;
+}
+
+/* Astryx Button: keep its behavior, replace its material language. */
+.astryx-button {
+  min-height: 40px;
+  border-radius: var(--r-full) !important;
+  font-family: var(--font-body) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease) !important;
+}
+
+.astryx-button[data-variant='primary'] {
+  background: var(--accent) !important;
+  color: #fbf6ec !important;
+  box-shadow: var(--sh-sm) !important;
+}
+
+.astryx-button[data-variant='primary']:hover {
+  background: var(--accent-hover) !important;
+  box-shadow: var(--sh-md) !important;
+  transform: translateY(-1px);
+}
+
+.astryx-button[data-variant='primary']:active {
+  background: var(--accent-press) !important;
+  box-shadow: var(--sh-press) !important;
+  transform: translateY(0);
+}
+
+.astryx-button[data-variant='secondary'] {
+  background: var(--surface) !important;
+  color: var(--ink-700) !important;
+  border: 1px solid var(--border-default) !important;
+  box-shadow: var(--sh-sm) !important;
+}
+
+.astryx-button[data-variant='secondary']:hover {
+  background: var(--surface-raised) !important;
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: var(--sh-md) !important;
+}
+
+.astryx-button[data-variant='ghost'] {
+  background: transparent !important;
+  color: var(--ink-600) !important;
+  box-shadow: none !important;
+}
+
+.astryx-button[data-variant='ghost']:hover {
+  background: var(--accent-tint) !important;
+  color: var(--accent) !important;
+}
+
+.astryx-button[data-variant='destructive'] {
+  background: var(--danger) !important;
+  color: #fff8f2 !important;
+  box-shadow: var(--sh-sm) !important;
+}
+
+.astryx-button[data-variant='destructive']:hover {
+  background: #8f332d !important;
+  box-shadow: var(--sh-md) !important;
+}
+
+.astryx-button:focus-visible,
+.nav__item:focus-visible,
+.icon-btn:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+
+.data-card,
+.form-card,
+.settings-card {
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-md);
+}
+
+.data-card__head {
+  margin: 12px 12px 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-inset);
+  box-shadow: var(--sh-inset);
+}
+
+.data-card__title {
+  color: var(--ink-900);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.data-card__count {
+  color: var(--ink-500);
+}
+
+.list-table {
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.list-table thead th {
+  padding: 13px 20px;
+  background: transparent;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--ink-500);
+  letter-spacing: 0.08em;
+}
+
+.list-table tbody td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.list-table tbody tr {
+  transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.list-table tbody tr:hover {
+  background: var(--accent-tint);
+}
+
+.list-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-full);
+  background: var(--accent-tint);
+  color: var(--accent);
+  box-shadow: var(--sh-inset);
+}
+
+.client-name {
+  color: var(--ink-900);
+}
+
+.client-sub,
+.td--muted,
+.td--date {
+  color: var(--ink-500);
+}
+
+.td--docno {
+  color: var(--accent) !important;
+  font-size: var(--fs-12);
+  letter-spacing: 0.02em;
+}
+
+.badge {
+  min-height: 22px;
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  font-size: var(--fs-11);
+  font-weight: 600;
+}
+
+.badge--success { background: var(--success-100); color: var(--success-700); }
+.badge--warning { background: var(--warning-100); color: var(--warning-700); }
+.badge--danger { background: var(--danger-100); color: var(--danger-700); }
+.badge--brand,
+.badge--info { background: var(--accent-tint); color: var(--accent); }
+.badge--neutral { background: var(--canvas-deep); color: var(--ink-600); }
+
+.empty {
+  min-height: 260px;
+  margin: 12px;
+  padding: 44px 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-inset);
+  box-shadow: var(--sh-inset);
+}
+
+.empty__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-full);
+  background: var(--accent-tint);
+  color: var(--accent);
+  box-shadow: var(--sh-sm);
+}
+
+.empty__title {
+  color: var(--ink-900);
+  font-size: var(--fs-18);
+}
+
+.empty__text,
+.empty-note {
+  color: var(--ink-500);
+}
+
+.form-card {
+  max-width: 860px;
+}
+
+.form-card__head,
+.form-section {
+  border-bottom-color: var(--border-subtle);
+}
+
+.form-card__head {
+  padding: 28px 28px 24px;
+}
+
+.form-card__head h2 {
+  color: var(--ink-900);
+  font-size: var(--fs-24);
+}
+
+.form-card__head p,
+.form-section__title,
+.date-field label {
+  color: var(--ink-500);
+}
+
+.form-section {
+  padding: 24px 28px;
+}
+
+.form-section__title {
+  font-size: var(--fs-11);
+  letter-spacing: 0.08em;
+}
+
+.form-section__title::before {
+  width: 4px;
+  height: 16px;
+  background: var(--accent);
+}
+
+.item-row {
+  padding: 8px;
+  border-radius: var(--r-md);
+}
+
+.item-row:hover {
+  background: var(--accent-tint);
+}
+
+.form-total {
+  padding: 18px 20px;
+  background: var(--accent-tint);
+  border: 0;
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-inset);
+}
+
+.form-total__label {
+  color: var(--ink-700);
+}
+
+.form-total__value {
+  color: var(--accent);
+}
+
+.form-actions {
+  padding: 20px 28px;
+  background: var(--surface-inset);
+  border-top: 0;
+}
+
+.date-field input[type='date'],
+.form-card input[type='text'],
+.form-card input[type='number'],
+.form-card input[type='tel'],
+.form-card textarea,
+.dialog-box input[type='date'],
+.dialog-box input[type='number'],
+.dialog-box input[type='text'],
+.settings-card input[type='password'] {
+  min-height: 40px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink-900);
+  box-shadow: var(--sh-inset);
+}
+
+.date-field input[type='date']:focus,
+.form-card input:focus,
+.form-card textarea:focus,
+.dialog-box input:focus,
+.settings-card input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--sh-inset), 0 0 0 3px rgba(14, 74, 82, 0.12);
+  outline: none;
+}
+
+.settings {
+  max-width: 760px;
+  gap: 24px;
+}
+
+.settings-card__head {
+  padding: 20px;
+  border-bottom-color: var(--border-subtle);
+}
+
+.settings-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-full);
+  background: var(--accent-tint);
+  color: var(--accent);
+  box-shadow: var(--sh-inset);
+}
+
+.settings-card__title {
+  color: var(--ink-900);
+}
+
+.settings-card__desc,
+.settings-card__body p {
+  color: var(--ink-500);
+}
+
+.settings-card__body {
+  padding: 20px;
+}
+
+.settings-note {
+  background: var(--warning-100);
+  color: var(--warning-700);
+  border-radius: var(--r-md);
+}
+
+.dialog-backdrop {
+  background: rgba(28, 43, 41, 0.3);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.dialog-box {
+  max-width: 440px;
+  border: 0;
+  border-radius: var(--r-xl);
+  background: var(--surface-raised);
+  box-shadow: var(--sh-xl);
+}
+
+.dialog-detail {
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-inset);
+  box-shadow: var(--sh-inset);
+}
+
+.doc-wrap {
+  padding-top: 32px;
+}
+
+.doc-wrap__bar {
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-md);
+}
+
+.doc-wrap__title {
+  color: var(--ink-900);
+}
+
+@media (max-width: 720px) {
+  .topbar__inner {
+    min-height: 0;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .brand__mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .nav {
+    margin: 8px 0 0;
+  }
+
+  .page-head {
+    padding-top: 32px;
+  }
+
+  .stats {
+    gap: 12px;
+  }
+
+  .stat {
+    min-height: 92px;
+    padding: 16px;
+  }
+
+  .stat__value {
+    font-size: 24px;
+  }
+
+  .data-card__head {
+    margin: 8px 8px 0;
+  }
+
+  .empty {
+    margin: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .stat,
+  .data-card,
+  .form-card,
+  .settings-card,
+  .dialog-box,
+  .astryx-button,
+  .field,
+  input,
+  textarea,
+  .nav {
+    box-shadow: none !important;
+    border: 1px solid CanvasText !important;
+  }
+}
+
+
+/* Astryx TextInput has a visual wrapper; the application field owns the material. */
+.search-box .astryx-text-input {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.search-box .astryx-field-label {
+  color: var(--ink-500) !important;
 }

@@ -18,49 +18,38 @@ export const jupiterTheme = defineTheme({
   extends: neutralTheme,
 
   tokens: {
-    // 主色（可互動）— 按鈕底色、focus ring、選中狀態
-    // 注意：Astryx 用 light-dark()，需要 color-scheme 先會跟 html[data-theme] 轉，
-    // 所以喺 index.css 用 [data-theme='dark'] 選擇器明確覆寫，唔靠 light-dark()。
-    '--color-accent': '#2f7f78',
-    '--color-on-accent': '#ffffff',
-    '--color-text-accent': '#2b7d77',
-    '--color-icon-accent': '#2f7f78',
-    '--color-accent-muted': '#dff2f0',
+    // Warm Soft-Surface palette: one deep petrol accent on a warm paper canvas.
+    '--color-accent': '#0e4a52',
+    '--color-on-accent': '#fbf6ec',
+    '--color-text-accent': '#0a3b42',
+    '--color-icon-accent': '#0e4a52',
+    '--color-accent-muted': '#dce7e4',
 
-    // 品牌裝飾色 — 只用於純裝飾（色帶、標誌底），唔用於文字或底色
-    // （品牌色 token 定義喺 index.css，Astryx token 表唔接受自訂名）
+    '--color-background-body': '#efe7da',
+    '--color-background-surface': '#f7f1e6',
+    '--color-background-card': '#f7f1e6',
+    '--color-background-muted': '#e7ddcc',
 
-    // 表面 — 帶輕微青調，令全部畫面同一色系
-    '--color-background-body': '#f6f9f9',
-    '--color-background-surface': '#ffffff',
-    '--color-background-card': '#ffffff',
-    '--color-background-muted': '#eef3f3',
+    '--color-text-primary': '#1c2b29',
+    '--color-text-secondary': '#4a5450',
 
-    // 文字
-    '--color-text-primary': '#14201f',
-    '--color-text-secondary': '#4a5f5c',
+    '--color-border': '#d2c5b1',
+    '--color-border-emphasized': '#c4b49c',
 
-    // 邊框
-    '--color-border': '#dfe7e6',
-    '--color-border-emphasized': '#c3d0ce',
+    '--color-success': '#2f6b4f',
+    '--color-success-muted': '#e0ede3',
+    '--color-on-success-muted': '#2f6b4f',
+    '--color-warning': '#8a5f1e',
+    '--color-warning-muted': '#f4ead7',
+    '--color-on-warning-muted': '#8a5f1e',
+    '--color-error': '#a63d33',
+    '--color-error-muted': '#f3dfd8',
+    '--color-on-error-muted': '#a63d33',
 
-    // 語意色
-    '--color-success': '#14724f',
-    '--color-success-muted': '#dff5e9',
-    '--color-on-success-muted': '#14724f',
-    '--color-warning': '#8a5a00',
-    '--color-warning-muted': '#fdf1d8',
-    '--color-on-warning-muted': '#8a5a00',
-    '--color-error': '#a32b25',
-    '--color-error-muted': '#fbe4e2',
-    '--color-on-error-muted': '#a32b25',
+    '--color-shadow': 'rgba(84, 68, 46, 0.14)',
 
-    // 陰影 — 用青調唔用純黑
-    '--color-shadow': 'rgba(20, 45, 42, 0.09)',
-
-    // 圓角
     '--radius-element': '0.5rem',
-    '--radius-container': '0.75rem',
-    '--radius-inner': '0.375rem',
+    '--radius-container': '1rem',
+    '--radius-inner': '0.25rem',
   },
 });

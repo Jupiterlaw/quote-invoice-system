@@ -2054,9 +2054,11 @@ select:focus-visible {
 }
 
 /* ---------- 重疊修正（13/12 手機實測） ---------- */
-/* 搜尋框／密鑰框冇左內距，placeholder 首字壓住邊框被切走。 */
+/* 搜尋框／密鑰框冇左內距，placeholder 首字壓住邊框被切走。
+   Astryx 有條 :placeholder-shown 未聚焦時 padding-inline-start: 0 嘅高權重規則，
+   要 !important 先贏到（同上面 border 規則一樣）。 */
 .search-box input {
-  padding-inline-start: var(--sp-4);
+  padding-inline-start: var(--sp-4) !important;
 }
 
 @media (max-width: 720px) {

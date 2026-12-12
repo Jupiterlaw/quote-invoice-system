@@ -33,8 +33,8 @@ Jupiter's Design Limited 內部用嘅報價及發票系統。只供公司內部�
 
 ## 後端：Google Sheet（2026-11-27 接入）
 
-- **中央倉：** Google Sheet「報價及發票系統資料」（公司內部帳戶 名下），分頁「報價／發票／收據／設定」，一張單一行，項目清單以 JSON 存入「項目(JSON)」欄，總額另有獨立欄方便人眼睇數。發票分頁另有「已收金額」「尚欠尾數」（公式 =總額−已收金額）「訂金日期」「訂金參考」四欄（2026-12-11 加，支援訂金／部分收款）。
-- **中間層：** `apps-script/Code.gs`（Google Apps Script Web App，以 公司內部帳戶 名義部署，執行身分「我」、存取「任何人」），負責 Sheet 行 <-> 前端狀態嘅對照。Web App URL 寫喺 `src/sheetsConfig.ts`（URL 本身唔係秘密）。
+- **中央倉：** Google Sheet「報價及發票系統資料」（公司內部帳戶名下），分頁「報價／發票／收據／設定」，一張單一行，項目清單以 JSON 存入「項目(JSON)」欄，總額另有獨立欄方便人眼睇數。發票分頁另有「已收金額」「尚欠尾數」（公式 =總額−已收金額）「訂金日期」「訂金參考」四欄（2026-12-11 加，支援訂金／部分收款）。
+- **中間層：** `apps-script/Code.gs`（Google Apps Script Web App，以公司內部帳戶名義部署，執行身分「我」、存取「任何人」），負責 Sheet 行 <-> 前端狀態嘅對照。Web App URL 寫喺 `src/sheetsConfig.ts`（URL 本身唔係秘密）。
 - **把關：** 所有讀寫都要帶一把「存取密鑰」（Apps Script 內 SECRET 常數；repo 內只留 placeholder，真正密鑰唔入 repo）。前端喺「設定」頁入密鑰，每部機入一次，存喺嗰部機嘅 localStorage。
 - **同步方式：** 開機由 Sheet 讀最新狀態（Sheet 空、本機有資料時會將本機資料推上去做首次搬遷）；每次改動 debounce 1.2 秒後成份狀態寫返去 Sheet；本機 localStorage 同時做離線快取。同一時間只用一部機改單最穩陣（成份覆寫、冇逐格合併）。
 - **改 Apps Script 後要重新部署：** 編輯器改完 Code.gs，要去「部署 → 管理部署 → 編輯 → 版本：新版本 → 部署」，Web App URL 先會不變之下更新；齋儲存係唔會生效嘅。

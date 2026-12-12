@@ -1188,7 +1188,7 @@ export default function App() {
                 type="text"
                 value={payRef}
                 onChange={e => setPayRef(e.target.value)}
-                placeholder="NC0123456789"
+                placeholder="例如 NC0123456789"
               />
             </div>
             <p>轉咗之後，報價單唔可以再改，發票會自動攞下一個編號。</p>
@@ -1237,7 +1237,7 @@ export default function App() {
                 type="text"
                 value={payRef}
                 onChange={e => setPayRef(e.target.value)}
-                placeholder="NC0123456789"
+                placeholder="例如 NC0123456789"
               />
             </div>
             <p>

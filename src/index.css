@@ -2052,3 +2052,28 @@ select:focus-visible {
 .search-box .astryx-field-label {
   color: var(--ink-500) !important;
 }
+
+/* ---------- 重疊修正（13/12 手機實測） ---------- */
+/* 搜尋框／密鑰框冇左內距，placeholder 首字壓住邊框被切走。 */
+.search-box input {
+  padding-inline-start: var(--sp-4);
+}
+
+@media (max-width: 720px) {
+  /* 上面軟浮雕覆寫層將 td padding 加返 16px 20px，蓋過手機卡片版嘅 padding: 0，
+     每格變到好高；呢度還原返。 */
+  .list-table tbody td {
+    padding: 0;
+  }
+
+  .list-table tbody td + td {
+    margin-top: var(--sp-2);
+  }
+
+  /* 狀態格係 absolute 靠右，但 td 本身 width: 100%，徽章喺格入面靠左，
+     結果壓住日期。收窄格闊，徽章先真係去到右邊。 */
+  .list-table tbody td.cell-status {
+    width: auto;
+    margin-top: 0;
+  }
+}
